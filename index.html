@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welfare Scheme Finder</title>
+<meta name="claude:search" content="A free Hindi and English app that asks simple tap-to-answer questions and lists Indian central government welfare schemes a person may qualify for. Each result links to the official page and shows the date its rules were checked, with a read-aloud button where the phone has a voice. Like an eligibility checker or benefits calculator, with no AI and no data saved.">
+<meta name="description" content="Free Hindi app: see which government welfare schemes you may qualify for. No AI, no sign-up, nothing saved.">
+<meta name="theme-color" content="#0b3c5d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* No outside fonts: phones already have Hindi fonts (Noto Sans Devanagari on Android, Nirmala UI on Windows, Kohinoor on Apple). */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0e1a24);--ink:light-dark(#14212b,#eef3f6);--soft:light-dark(#4d5a64,#b3c1cb);--band:#0b3c5d;--sun:#f2a900;--card:light-dark(#ffffff,#152532);--line:light-dark(#d9d5c8,#2e4558);--edge:light-dark(#767f87,#6f8aa0);--sel:light-dark(#0b3c5d,#f2a900);--selink:light-dark(#ffffff,#1b1300);--may:light-dark(#0b6b40,#6edcaa);--chk:light-dark(#8a5100,#f6c160);--no:light-dark(#8a2b2b,#f5a3a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:106.25%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari","Mangal",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:1.5rem 1rem 1.9rem}
+.wrap{max-width:46rem;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.1;margin:.5rem 0 .6rem;font-weight:800}
+header p{margin:0 0 .5rem;max-width:60ch;font-size:1.06rem}
+header .priv{font-size:.94rem}
+#lang{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:.35rem 1rem;font:inherit;font-size:1rem;min-height:2.75rem;cursor:pointer}
+main{padding:1.1rem 1rem 2.5rem}
+.note{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.75rem 1rem;margin:0 0 .5rem;color:var(--soft)}
+.group{border:0;margin:0 0 1.1rem;padding:0}
+legend{font-size:1.35rem;font-weight:800;padding:0;margin:.9rem 0 .35rem;color:var(--sel)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.85rem 1rem;margin:.6rem 0}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+.qt{margin:0 0 .6rem;font-weight:600;font-size:1.08rem}
+.qlist{margin:0 0 .5rem;padding-inline-start:1.3rem}
+.help{margin:.35rem 0 0;color:var(--soft);font-size:.94rem}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.opt{font:inherit;font-size:1.03rem;min-height:3rem;padding:.35rem 1.1rem;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer;text-align:start}
+.opt[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selink);font-weight:600}
+.opt[aria-pressed=true]::before{content:"✓ "}
+.listen{flex:none;font:inherit;font-size:.9rem;min-height:2.75rem;padding:.2rem .8rem;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input[type=number]{font:inherit;font-size:1.25rem;width:9em;min-height:3rem;padding:.35rem .75rem;border-radius:.6rem;border:2px solid var(--edge);background:var(--bg);color:var(--ink)}
+#actions{position:sticky;bottom:0;background:var(--bg);padding:.6rem 0 .75rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+#progress{flex-basis:100%;margin:0;color:var(--soft);font-size:.9rem}
+.primary{font:inherit;font-size:1.15rem;font-weight:700;min-height:3.25rem;padding:.5rem 1.6rem;border-radius:999px;border:0;background:var(--sun);color:#1b1300;cursor:pointer}
+.ghost{font:inherit;font-size:1rem;min-height:3rem;padding:.35rem 1.1rem;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+#results h2{font-size:1.6rem;line-height:1.25;margin:1.1rem 0 .4rem}
+#results .sub{margin:0 0 .4rem;font-weight:600}
+.tools{margin:.6rem 0}
+.copytext{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.75rem;font:inherit;font-size:.9rem;user-select:all}
+.cards{display:grid;gap:.75rem;margin-top:.6rem}
+.card{background:var(--card);border:1px solid var(--line);border-left:.5rem solid var(--line);border-radius:.9rem;padding:.85rem 1rem}
+.card h3{margin:.1rem 0 .5rem;font-size:1.2rem;line-height:1.35}
+.card p{margin:.4rem 0}
+.card ul{margin:.15rem 0 .5rem;padding-inline-start:1.3rem}
+.card.may{border-left-color:var(--may)}.card.check{border-left-color:var(--chk)}.card.no{border-left-color:var(--no)}
+.badge{font-weight:800;font-size:.95rem;margin:0}
+.may .badge{color:var(--may)}.check .badge{color:var(--chk)}.no .badge{color:var(--no)}
+.lbl{font-weight:600;margin-bottom:0}
+.links a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px;overflow-wrap:anywhere}
+.date{font-size:.88rem;color:var(--soft)}
+.nolist{margin-top:1rem}
+.nolist summary{cursor:pointer;font-weight:700;min-height:2.75rem;padding:.6rem 0}
+.helpbox{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.75rem 1rem;margin:1rem 0}
+footer{border-top:1px solid var(--line);padding:1.1rem 1rem 2.5rem;color:var(--soft);font-size:.94rem}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media (forced-colors:active){.opt[aria-pressed=true]{outline:3px solid CanvasText}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <strong>सरकारी योजना खोज · Welfare Scheme Finder</strong>
+      <button id="lang" type="button" lang="en">English</button>
+    </div>
+    <h1 data-t="title">सरकारी योजना खोज</h1>
+    <p data-t="tagline">कुछ आसान सवालों के जवाब दें और देखें कि आप किन सरकारी योजनाओं के लिए पात्र हो सकते हैं।</p>
+    <p class="priv" data-t="privacy">हम नाम, फ़ोन या आधार नहीं माँगते।</p>
+  </div>
+</header>
+<main class="wrap">
+  <p class="note" data-t="forOther">किसी और के लिए देख रहे हैं? तो उन्हीं के बारे में जवाब दें।</p>
+  <form id="form" onsubmit="return false"></form>
+  <div id="actions">
+    <p id="progress" aria-live="polite"></p>
+    <button id="see" class="primary" type="button" data-t="see">नतीजे देखें</button>
+    <button id="reset" class="ghost" type="button" data-t="reset">फिर से शुरू करें</button>
+  </div>
+  <section id="results" hidden></section>
+</main>
+<footer>
+  <div class="wrap"><p data-t="disclaimer">यह एक स्वतंत्र छात्र परियोजना है, सरकारी सेवा नहीं।</p></div>
+</footer>
+<noscript><p style="padding:1rem">यह ऐप चलाने के लिए ब्राउज़र में JavaScript चालू करें। Please turn on JavaScript to use this app.</p></noscript>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
